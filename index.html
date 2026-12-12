@@ -1734,6 +1734,12 @@
     async function limpiarCachesNavegador() {
       try { window.sessionStorage.clear(); } catch (err) {}
       try {
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((reg) => reg.unregister()));
+        }
+      } catch (err) {}
+      try {
         if ("caches" in window) {
           const keys = await window.caches.keys();
           await Promise.all(keys.map((k) => window.caches.delete(k)));
@@ -1741,12 +1747,42 @@
       } catch (err) {}
     }
 
+    function verificarYForzarActualizacionVersion() {
+      try {
+        const versionActual = String(CONFIG_GITHUB.versionMenu || "").trim();
+        if (!versionActual) return false;
+
+        const versionVista = localStorage.getItem(STORAGE_KEYS.version);
+        const params = new URLSearchParams(window.location.search);
+        const vParam = params.get("v");
+
+        if (versionVista && versionVista !== versionActual && vParam !== versionActual) {
+          localStorage.removeItem(STORAGE_KEYS.menu);
+          localStorage.removeItem(STORAGE_KEYS.tasa);
+          localStorage.removeItem(STORAGE_KEYS.telNegocio);
+          params.set("v", versionActual);
+          const nuevaUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
+          window.location.replace(nuevaUrl);
+          return true;
+        }
+      } catch (err) {}
+      return false;
+    }
+
     function sincronizarDesdeGitHub(limpiarCarrito) {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.menu);
+        localStorage.removeItem(STORAGE_KEYS.tasa);
+        localStorage.removeItem(STORAGE_KEYS.telNegocio);
+        localStorage.setItem(STORAGE_KEYS.version, CONFIG_GITHUB.versionMenu);
+      } catch (err) {}
+
       platos = clonarMenuOrigen();
-      tasaBs = Number(CONFIG_GITHUB.tasaInicialBs) || 50;
-      telefonoNegocio = String(CONFIG_GITHUB.telefonoWhatsapp || "").trim();
+      tasaBs = CONFIG_GITHUB.tasaInicialBs;
+      telefonoNegocio = CONFIG_GITHUB.telefonoWhatsapp;
       if (limpiarCarrito) {
         carrito = {};
+        folioPedidoActual = generarFolioPedido();
         revisoPedido = false;
         envioConfirmado = false;
       }
@@ -1755,15 +1791,17 @@
 
     function cargarEstadoInicial() {
       try {
-        const cliRaw = localStorage.getItem(STORAGE_KEYS.cliente);
-        if (cliRaw) {
-          const cliParsed = JSON.parse(cliRaw);
-          if (cliParsed && typeof cliParsed === "object") {
-            cliente.nombre = String(cliParsed.nombre || "").trim();
-            cliente.telefono = String(cliParsed.telefono || "").trim();
+        const cliGuardado = localStorage.getItem(STORAGE_KEYS.cliente);
+        if (cliGuardado) {
+          const parsedCli = JSON.parse(cliGuardado);
+          if (parsedCli && typeof parsedCli === "object") {
+            cliente.nombre = String(parsedCli.nombre || "");
+            cliente.telefono = String(parsedCli.telefono || "");
           }
         }
+      } catch (err) {}
 
+      try {
         const versionGuardada = localStorage.getItem(STORAGE_KEYS.version);
         if (versionGuardada !== CONFIG_GITHUB.versionMenu) {
           sincronizarDesdeGitHub(false);
@@ -2631,6 +2669,9 @@
     // =========================================================================
     (async function iniciarApp() {
       await limpiarCachesNavegador();
+      if (verificarYForzarActualizacionVersion()) {
+        return;
+      }
       cargarEstadoInicial();
       inicializarEventos();
       renderHeader();
