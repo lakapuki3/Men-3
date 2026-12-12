@@ -420,6 +420,7 @@
     .seccion-header {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       margin-bottom: 12px;
       padding-bottom: 8px;
@@ -439,6 +440,18 @@
       padding: 2px 9px;
       border-radius: 999px;
       border: 1px solid var(--border);
+    }
+
+    .seccion-nota {
+      width: 100%;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-top: 4px;
     }
 
     .grid {
@@ -956,7 +969,6 @@
     <div class="top-bar">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
-          <!-- Ilustración SVG de caja china / comida caliente -->
           <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
             <path d="M6 12L9 27H23L26 12H6Z" fill="#FFFBEB" stroke="#78350F" stroke-width="2" stroke-linejoin="round"/>
             <path d="M4 12L10 6H22L28 12" stroke="#FFFBEB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1011,7 +1023,7 @@
     <div class="search-row">
       <div class="search-box">
         <span class="search-icon">🔍</span>
-        <input type="search" id="inputBuscar" placeholder="Buscar combo, arroz, pollo, lumpia, papas..." autocomplete="off" />
+        <input type="search" id="inputBuscar" placeholder="Buscar combo, arroz, pollo, lumpia, refresco..." autocomplete="off" />
         <button type="button" class="clear-search" id="btnLimpiarBuscar" aria-label="Limpiar búsqueda">✕</button>
       </div>
     </div>
@@ -1184,7 +1196,7 @@
         <div class="field">
           <label for="pinInput">🔐 PIN de acceso</label>
           <input type="password" id="pinInput" placeholder="Ingresa el PIN" />
-          <div class="hint">PIN por defecto: 1234 (puedes cambiarlo en CONFIG_GITHUB).</div>
+          <div class="hint">PIN por defecto: 1234 (puedes cambiarlo en TASA_DOLAR_CONFIG).</div>
         </div>
         <button class="btn btn-gold" id="btnEntrarAdmin" type="button">Entrar al Panel</button>
       </div>
@@ -1257,20 +1269,24 @@
     "use strict";
 
     // =========================================================================
-    // INICIO RÁPIDO PARA GITHUB (PRIMERAS LÍNEAS DEL SCRIPT):
-    // 1) Cambia `tasaInicialBs` aquí para actualizar el precio del dólar.
-    // 2) Pon `mostrarBolivares: false` si solo quieres mostrar precios en dólares ($).
-    // 3) Agrega o edita productos en `MENU_GITHUB` sin tocar el resto del código.
-    // 4) Sube `versionMenu` cada vez que actualices el archivo en GitHub.
+    // 1. MOSTRAR BOLÍVARES (SÍ / NO)
+    // Cambia `mostrarBolivares` a `false` para ocultar bolívares y tasa en todo el app.
     // =========================================================================
-    const CONFIG_GITHUB = {
-      versionMenu: "2026-12-v4",
+    const MOSTRAR_BOLIVARES_CONFIG = {
+      mostrarBolivares: true
+    };
+
+    // =========================================================================
+    // 2. TASA DEL DÓLAR Y DATOS PRINCIPALES
+    // Edita `tasaInicialBs`, `telefonoWhatsapp` o `versionMenu` aquí.
+    // =========================================================================
+    const TASA_DOLAR_CONFIG = {
+      tasaInicialBs: 50.00,
+      telefonoWhatsapp: "584129978721",
+      versionMenu: "2026-12-v7",
+      pinAdmin: "1234",
       nombreNegocio: "Lumpieria",
       subtitulo: "Menú Digital & Pedidos · Barquisimeto · @lumpieria",
-      telefonoWhatsapp: "584129978721",
-      tasaInicialBs: 939.32,
-      mostrarBolivares: false,
-      pinAdmin: "0000",
       monedaSimbolo: "$"
     };
 
@@ -1282,8 +1298,15 @@
       "Bebidas"
     ];
 
+    const NOTA_CATEGORIA = {
+      "Bebidas": "🥤 Nota para refrescos: Por favor consultar disponibilidad de sabores del refresco antes o al confirmar tu pedido."
+    };
+
+    // =========================================================================
+    // 3. MENÚ DE PRODUCTOS (MENU_GITHUB)
+    // =========================================================================
     const MENU_GITHUB = [
-      // -------------------- 1. COMBOS --------------------
+      // -------------------- COMBOS --------------------
       {
         id: "combo-ahorrador",
         nombre: "Combo Ahorrador",
@@ -1365,7 +1388,7 @@
         disponible: true
       },
 
-      // -------------------- 2. PLATOS Y RACIONES COMPLETAS --------------------
+      // -------------------- PLATOS Y RACIONES COMPLETAS --------------------
       {
         id: "plato-arroz-pieza-pollo",
         nombre: "Arroz + Pieza de Pollo",
@@ -1477,7 +1500,7 @@
         disponible: true
       },
 
-      // -------------------- 3. CONTORNOS --------------------
+      // -------------------- CONTORNOS --------------------
       {
         id: "contorno-arroz",
         nombre: "Arroz",
@@ -1494,7 +1517,7 @@
         precio: 2.51,
         categoria: "Contornos",
         icono: "pasta",
-        descripcion: "Contorno de chop suey",
+        descripcion: "Contorno de Chop Suey",
         ejemplos: [],
         disponible: true
       },
@@ -1569,7 +1592,7 @@
         disponible: true
       },
 
-      // -------------------- 4. PROTEÍNAS --------------------
+      // -------------------- PROTEÍNAS --------------------
       {
         id: "proteina-pollo-broaster",
         nombre: "Pollo Broaster",
@@ -1641,34 +1664,34 @@
         disponible: true
       },
 
-      // -------------------- 5. BEBIDAS --------------------
+      // -------------------- BEBIDAS --------------------
       {
         id: "bebida-refresco-1l",
-        nombre: "Refresco de 1L",
+        nombre: "Refresco 1L",
         precio: 1.71,
         categoria: "Bebidas",
         icono: "bebida",
-        descripcion: "Sabores: Coca-Cola, Pepsi, Naranja, Piña y Manzanita. *Consultar disponibilidad de sabores al ordenar.*",
+        descripcion: "Sabores: Coca-Cola, Pepsi, Naranja, Piña y Manzanita. Consultar disponibilidad de sabores.",
         ejemplos: [],
         disponible: true
       },
       {
         id: "bebida-refresco-1-5l",
-        nombre: "Refresco de 1.5L",
+        nombre: "Refresco 1.5L",
         precio: 2.20,
         categoria: "Bebidas",
         icono: "bebida",
-        descripcion: "Sabores: Coca-Cola, Pepsi y Chinotto. *Consultar disponibilidad de sabores al ordenar.*",
+        descripcion: "Sabores: Coca-Cola, Pepsi y Chinotto. Consultar disponibilidad de sabores.",
         ejemplos: [],
         disponible: true
       },
       {
         id: "bebida-refresco-2l",
-        nombre: "Refresco de 2L",
+        nombre: "Refresco 2L",
         precio: 2.70,
         categoria: "Bebidas",
         icono: "bebida",
-        descripcion: "Sabores: Coca-Cola, Chinotto y Naranja. *Consultar disponibilidad de sabores al ordenar.*",
+        descripcion: "Sabores: Coca-Cola, Chinotto y Naranja. Consultar disponibilidad de sabores.",
         ejemplos: [],
         disponible: true
       },
@@ -1678,7 +1701,7 @@
         precio: 1.40,
         categoria: "Bebidas",
         icono: "jugo",
-        descripcion: "Jugo Del Valle sabor naranja (400ml)",
+        descripcion: "Presentación 400ml sabor Naranja",
         ejemplos: [],
         disponible: true
       },
@@ -1688,7 +1711,7 @@
         precio: 2.40,
         categoria: "Bebidas",
         icono: "jugo",
-        descripcion: "Jugo Del Valle sabor naranja (1.5L)",
+        descripcion: "Presentación 1.5L sabor Naranja",
         ejemplos: [],
         disponible: true
       },
@@ -1824,40 +1847,26 @@
     };
 
     // =========================================================================
-    // BLOQUE 1: MOSTRAR TASA / BOLÍVARES (SÍ O NO)
-    // =========================================================================
-    const MOSTRAR_BOLIVARES_CONFIG = {
-      mostrarBolivares: true // true = muestra bolívares y tasa | false = solo dólares ($)
-    };
-
-    // =========================================================================
-    // BLOQUE 2: CAMBIAR TASA DEL DÓLAR (BS. POR $1)
-    // =========================================================================
-    const TASA_DOLAR_CONFIG = {
-      tasaInicialBs: 50.00
-    };
-
-    // =========================================================================
     // ESTADO Y ALMACENAMIENTO LOCAL
     // =========================================================================
     const STORAGE_KEYS = {
-      version: "lumpieria_v2_ver",
-      menu: "lumpieria_v2_menu",
-      tasa: "lumpieria_v2_tasa",
-      mostrarBs: "lumpieria_v2_mostrar_bs",
-      telNegocio: "lumpieria_v2_tel_negocio",
-      cliente: "lumpieria_v2_cliente"
+      version: "lumpieria_v3_ver",
+      menu: "lumpieria_v3_menu",
+      tasa: "lumpieria_v3_tasa",
+      mostrarBs: "lumpieria_v3_mostrar_bs",
+      telNegocio: "lumpieria_v3_tel_negocio",
+      cliente: "lumpieria_v3_cliente"
     };
 
     let platos = [];
-    let tasaBs = TASA_DOLAR_CONFIG.tasaInicialBs;
+    let tasaBs = Number(TASA_DOLAR_CONFIG.tasaInicialBs) || 50.00;
     let mostrarBolivares = Boolean(MOSTRAR_BOLIVARES_CONFIG.mostrarBolivares);
-    let telefonoNegocio = CONFIG_GITHUB.telefonoWhatsapp;
+    let telefonoNegocio = TASA_DOLAR_CONFIG.telefonoWhatsapp;
     let cliente = { nombre: "", apellido: "", telefono: "" };
     let categoriaActiva = "Todos";
     let textoBusqueda = "";
     let carrito = {};
-    let detalleCombos = {}; // por platoId: { contornos: [], proteinas: [] } o por unidad: { unidades: [ { contornos: [], proteinas: [] } ] }
+    let detalleCombos = {};
     let revisoPedido = false;
     let envioConfirmado = false;
     let folioPedidoActual = generarFolioPedido();
@@ -1965,7 +1974,7 @@
     }
 
     function esComboArmable(plato) {
-      return Boolean(plato && (COMBOS_ARMABLES.has(plato.id) || plato.categoria === "Combos" && !plato.id.includes("junior") && !plato.id.includes("familiar")));
+      return Boolean(plato && (COMBOS_ARMABLES.has(plato.id) || (plato.categoria === "Combos" && !plato.id.includes("junior") && !plato.id.includes("familiar"))));
     }
 
     function generarFolioPedido() {
@@ -2030,7 +2039,7 @@
 
     function verificarYForzarActualizacionVersion() {
       try {
-        const versionActual = String(CONFIG_GITHUB.versionMenu || "").trim();
+        const versionActual = String(TASA_DOLAR_CONFIG.versionMenu || "").trim();
         if (!versionActual) return false;
 
         const versionVista = localStorage.getItem(STORAGE_KEYS.version);
@@ -2040,6 +2049,7 @@
         if (versionVista && versionVista !== versionActual && vParam !== versionActual) {
           localStorage.removeItem(STORAGE_KEYS.menu);
           localStorage.removeItem(STORAGE_KEYS.tasa);
+          localStorage.removeItem(STORAGE_KEYS.mostrarBs);
           localStorage.removeItem(STORAGE_KEYS.telNegocio);
           params.set("v", versionActual);
           const nuevaUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
@@ -2056,13 +2066,13 @@
         localStorage.removeItem(STORAGE_KEYS.tasa);
         localStorage.removeItem(STORAGE_KEYS.mostrarBs);
         localStorage.removeItem(STORAGE_KEYS.telNegocio);
-        localStorage.setItem(STORAGE_KEYS.version, CONFIG_GITHUB.versionMenu);
+        localStorage.setItem(STORAGE_KEYS.version, TASA_DOLAR_CONFIG.versionMenu);
       } catch (err) {}
 
       platos = clonarMenuOrigen();
-      tasaBs = TASA_DOLAR_CONFIG.tasaInicialBs;
+      tasaBs = Number(TASA_DOLAR_CONFIG.tasaInicialBs) || 50.00;
       mostrarBolivares = Boolean(MOSTRAR_BOLIVARES_CONFIG.mostrarBolivares);
-      telefonoNegocio = CONFIG_GITHUB.telefonoWhatsapp;
+      telefonoNegocio = TASA_DOLAR_CONFIG.telefonoWhatsapp;
       if (limpiarCarrito) {
         carrito = {};
         detalleCombos = {};
@@ -2086,9 +2096,15 @@
         }
       } catch (err) {}
 
+      // Siempre prioriza MOSTRAR_BOLIVARES_CONFIG y TASA_DOLAR_CONFIG definidos en el código
+      mostrarBolivares = Boolean(MOSTRAR_BOLIVARES_CONFIG.mostrarBolivares);
+      const tasaConfig = Number(TASA_DOLAR_CONFIG.tasaInicialBs);
+      tasaBs = !isNaN(tasaConfig) && tasaConfig > 0 ? tasaConfig : 50.00;
+      telefonoNegocio = TASA_DOLAR_CONFIG.telefonoWhatsapp;
+
       try {
         const versionGuardada = localStorage.getItem(STORAGE_KEYS.version);
-        if (versionGuardada !== CONFIG_GITHUB.versionMenu) {
+        if (versionGuardada !== TASA_DOLAR_CONFIG.versionMenu) {
           sincronizarDesdeGitHub(false);
           return;
         }
@@ -2100,28 +2116,14 @@
         } else {
           platos = clonarMenuOrigen();
         }
-
-        const tasaGuardada = parseFloat(localStorage.getItem(STORAGE_KEYS.tasa));
-        tasaBs = !isNaN(tasaGuardada) && tasaGuardada > 0 ? tasaGuardada : TASA_DOLAR_CONFIG.tasaInicialBs;
-
-        const mostrarBsGuardado = localStorage.getItem(STORAGE_KEYS.mostrarBs);
-        mostrarBolivares = mostrarBsGuardado !== null
-          ? mostrarBsGuardado === "true"
-          : Boolean(MOSTRAR_BOLIVARES_CONFIG.mostrarBolivares);
-
-        const telGuardado = localStorage.getItem(STORAGE_KEYS.telNegocio);
-        telefonoNegocio = telGuardado && telGuardado.trim() ? telGuardado.trim() : CONFIG_GITHUB.telefonoWhatsapp;
       } catch (err) {
         platos = clonarMenuOrigen();
-        tasaBs = TASA_DOLAR_CONFIG.tasaInicialBs;
-        mostrarBolivares = Boolean(MOSTRAR_BOLIVARES_CONFIG.mostrarBolivares);
-        telefonoNegocio = CONFIG_GITHUB.telefonoWhatsapp;
       }
     }
 
     function guardarEstadoLocal() {
       try {
-        localStorage.setItem(STORAGE_KEYS.version, CONFIG_GITHUB.versionMenu);
+        localStorage.setItem(STORAGE_KEYS.version, TASA_DOLAR_CONFIG.versionMenu);
         localStorage.setItem(STORAGE_KEYS.menu, JSON.stringify(platos));
         localStorage.setItem(STORAGE_KEYS.tasa, String(tasaBs));
         localStorage.setItem(STORAGE_KEYS.mostrarBs, String(mostrarBolivares));
@@ -2136,7 +2138,7 @@
     }
 
     function formatoUsd(valor) {
-      return CONFIG_GITHUB.monedaSimbolo + (Number(valor) || 0).toFixed(2);
+      return TASA_DOLAR_CONFIG.monedaSimbolo + (Number(valor) || 0).toFixed(2);
     }
 
     function formatoBs(valorUsd) {
@@ -2151,8 +2153,8 @@
     // ACTUALIZACIÓN DE HEADER Y CHECKPOINTS (4 PASOS)
     // =========================================================================
     function renderHeader() {
-      document.getElementById("nombreNegocio").textContent = CONFIG_GITHUB.nombreNegocio;
-      document.getElementById("subtituloNegocio").textContent = CONFIG_GITHUB.subtitulo;
+      document.getElementById("nombreNegocio").textContent = TASA_DOLAR_CONFIG.nombreNegocio;
+      document.getElementById("subtituloNegocio").textContent = TASA_DOLAR_CONFIG.subtitulo;
       const badgeTasa = document.getElementById("badgeTasa");
       badgeTasa.style.display = mostrarBolivares ? "inline-flex" : "none";
       badgeTasa.textContent = "💱 Tasa: " + formatoBs(1);
@@ -2314,6 +2316,7 @@
           <span style="font-size:1.3rem;">${ICONO_CATEGORIA[cat] || "🍴"}</span>
           <h2 class="seccion-titulo">${cat}</h2>
           <span class="seccion-count">${items.length}</span>
+          ${NOTA_CATEGORIA[cat] ? `<div class="seccion-nota">${NOTA_CATEGORIA[cat]}</div>` : ""}
         `;
         seccion.appendChild(headerSec);
 
@@ -2453,7 +2456,7 @@
       const nota = document.getElementById("clienteNota").value.trim();
 
       const lineas = [
-        `🥡 *PEDIDO — ${CONFIG_GITHUB.nombreNegocio.toUpperCase()}*`,
+        `🥡 *PEDIDO — ${TASA_DOLAR_CONFIG.nombreNegocio.toUpperCase()}*`,
         `🧾 *Orden:* ${folioPedidoActual}`,
         `👤 *Cliente:* ${nombre}`,
         `📱 *Teléfono:* ${telCli}`,
@@ -2547,16 +2550,13 @@
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
-      // Fondo tipo comprobante / factura para caja
       ctx.fillStyle = "#17110f";
       ctx.fillRect(0, 0, width, height);
 
-      // Borde dorado
       ctx.strokeStyle = "#f59e0b";
       ctx.lineWidth = 4;
       ctx.strokeRect(12, 12, width - 24, height - 24);
 
-      // Encabezado tipo factura
       ctx.fillStyle = "#fbbf24";
       ctx.font = "bold 24px system-ui, -apple-system, sans-serif";
       ctx.fillText("LUMPIERIA — FACTURA / ORDEN EN CAJA", 30, 52);
@@ -2571,10 +2571,9 @@
       ctx.fillText(`${new Date().toLocaleString("es-VE")}`, width - 30, 78);
       ctx.textAlign = "left";
 
-      // Datos del cliente, modalidad y pago
       ctx.fillStyle = "#faf6f2";
+      ctx.fillText(`Cliente: ${nombre} · Tel: ${telCli}`, 30, 138);
       ctx.fillText(`Modalidad: ${entrega}`, 30, 166);
-      ctx.fillStyle = "#faf6f2";
       ctx.fillText(mostrarBolivares ? `Pago: ${pago} (Tasa ${formatoBs(1)})` : `Pago: ${pago}`, 30, 192);
 
       let y = 220;
@@ -2590,7 +2589,6 @@
         y += 26;
       }
 
-      // Línea divisoria
       ctx.strokeStyle = "#382a25";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -2598,7 +2596,6 @@
       ctx.lineTo(width - 30, y);
       ctx.stroke();
 
-      // Detalle de platos a facturar
       y += 30;
       ctx.font = "bold 16px system-ui, -apple-system, sans-serif";
       entradas.forEach(([id, cant]) => {
@@ -2633,7 +2630,6 @@
         y += 32;
       }
 
-      // Total
       ctx.strokeStyle = "#f59e0b";
       ctx.beginPath();
       ctx.moveTo(30, y + 6);
@@ -3042,7 +3038,7 @@
 
       document.getElementById("btnEntrarAdmin").addEventListener("click", () => {
         const pin = document.getElementById("pinInput").value;
-        if (pin !== CONFIG_GITHUB.pinAdmin) {
+        if (pin !== TASA_DOLAR_CONFIG.pinAdmin) {
           mostrarMensaje("adminFeedback", "PIN incorrecto. Inténtalo de nuevo.", "err");
           return;
         }
