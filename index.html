@@ -3484,8 +3484,18 @@
       document.getElementById("btnAbrirMaps").addEventListener("click", () => {
         const dir = (document.getElementById("clienteDireccion").value || "").trim();
         const consulta = dir ? `${dir}, Barquisimeto, Lara` : "Barquisimeto, Lara";
-        const urlMaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consulta)}`;
-        window.open(urlMaps, "_blank", "noopener,noreferrer");
+        const destinoWeb = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consulta)}`;
+        const esAndroid = /Android/i.test(navigator.userAgent || "");
+
+        if (esAndroid) {
+          // Intenta lanzar directamente una aplicación externa en Android (navegador externo / Maps)
+          const intentUrl = `intent://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consulta)}#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(destinoWeb)};end`;
+          window.location.href = intentUrl;
+          return;
+        }
+
+        // En PC o iOS/otros navegadores, abre en una pestaña externa para copiar el enlace
+        window.open(destinoWeb, "_blank", "noopener,noreferrer");
       });
 
       function copiarTextoPortapapeles(texto, mensajeToast) {
@@ -3670,10 +3680,12 @@
 
       document.getElementById("btnResetMenu").addEventListener("click", async () => {
         await limpiarCacheNavegador();
+        localStorage.removeItem(STORAGE_KEYS.version);
         platos = JSON.parse(JSON.stringify(MENU_GITHUB));
         tasaBs = Number(TASA_DOLAR_CONFIG.tasaInicialBs) || 50.00;
         mostrarBolivares = Boolean(MOSTRAR_BOLIVARES_CONFIG.mostrarBolivares);
         telefonoNegocio = CONFIG_GITHUB.telefonoWhatsapp;
+        localStorage.setItem(STORAGE_KEYS.version, CONFIG_GITHUB.versionMenu);
         guardarMenuLocal();
         localStorage.setItem(STORAGE_KEYS.tasa, String(tasaBs));
         localStorage.setItem(STORAGE_KEYS.mostrarBs, String(mostrarBolivares));
@@ -3684,7 +3696,7 @@
         renderCategorias();
         renderMenu();
         renderAdminLista();
-        mostrarMensaje("adminFeedback", "Menú sincronizado y caché limpiada.", "ok");
+        mostrarMensaje("adminFeedback", "Menú sincronizado con GitHub y caché limpiada.", "ok");
       });
 
       document.getElementById("btnBloquearApp").addEventListener("click", bloquearPantallaConClave);
