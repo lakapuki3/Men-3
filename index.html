@@ -833,6 +833,52 @@
       gap: 8px;
     }
 
+    .combo-custom-box {
+      margin-top: 6px;
+      background: var(--surface-2);
+      border: 1px dashed rgba(245, 158, 11, 0.45);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .combo-custom-box label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .combo-custom-box select {
+      background: #140f0e;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      outline: none;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .combo-custom-box select:focus {
+      border-color: var(--gold);
+    }
+
+    .combo-slots {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .combo-slot-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
     .preview-box {
       background: #120e0d;
       border: 1px dashed var(--border);
@@ -1017,7 +1063,11 @@
 
       <div class="field">
         <label for="bienvenidaNombre">👤 Tu Nombre *</label>
-        <input type="text" id="bienvenidaNombre" placeholder="Ej. María Rodríguez" autocomplete="name" />
+        <input type="text" id="bienvenidaNombre" placeholder="Ej. María" autocomplete="given-name" />
+      </div>
+      <div class="field">
+        <label for="bienvenidaApellido">🪪 Tu Apellido *</label>
+        <input type="text" id="bienvenidaApellido" placeholder="Ej. Rodríguez" autocomplete="family-name" />
       </div>
       <div class="field">
         <label for="bienvenidaTelefono">📱 Tu Número de Teléfono *</label>
@@ -1078,9 +1128,26 @@
           </div>
         </div>
 
+        <div id="camposDelivery" style="display:none; background:var(--surface-2); border:1px solid rgba(245,158,11,0.35); border-radius:12px; padding:12px; margin-bottom:12px;">
+          <div class="field">
+            <label for="clienteDireccion">📍 Dirección escrita (Delivery)</label>
+            <input type="text" id="clienteDireccion" placeholder="Ej. Av. Lara, urb. / edificio / casa, punto de referencia..." />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="clienteGps">🗺️ Link del GPS (opcional)</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="url" id="clienteGps" placeholder="Ej. https://maps.google.com/?q=..." style="flex:1;" />
+              <button class="btn btn-sm btn-gold" id="btnAbrirMaps" type="button" title="Abrir Google Maps para copiar tu ubicación">
+                📍 Abrir Maps
+              </button>
+            </div>
+            <div class="hint">Toca "Abrir Maps", selecciona tu punto en Google Maps, copia el enlace y pégalo aquí.</div>
+          </div>
+        </div>
+
         <div class="field">
           <label for="clienteNota">📝 Referencia / Observación (opcional)</label>
-          <input type="text" id="clienteNota" placeholder="Ej. Sin salsa, dirección o punto de referencia..." />
+          <input type="text" id="clienteNota" placeholder="Ej. Sin salsa, tocar timbre..." />
         </div>
 
         <div class="preview-box" id="previewWhatsapp"></div>
@@ -1133,6 +1200,12 @@
             <input type="text" id="inputTelefono" />
           </div>
         </div>
+        <div class="field">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text);">
+            <input type="checkbox" id="inputMostrarBolivares" style="width:auto;" />
+            <span>💵 Mostrar precios en Bolívares (si se desactiva, solo se muestran Dólares)</span>
+          </label>
+        </div>
         <button class="btn btn-gold btn-sm" id="btnGuardarConfig" type="button" style="margin-bottom:16px;">
           💾 Guardar Tasa y Teléfono
         </button>
@@ -1156,6 +1229,7 @@
               <option value="Platos y Raciones Completas">Platos y Raciones Completas</option>
               <option value="Contornos">Contornos</option>
               <option value="Proteínas">Proteínas</option>
+              <option value="Bebidas">Bebidas</option>
             </select>
           </div>
           <div class="field">
@@ -1185,16 +1259,18 @@
     // =========================================================================
     // INICIO RÁPIDO PARA GITHUB (PRIMERAS LÍNEAS DEL SCRIPT):
     // 1) Cambia `tasaInicialBs` aquí para actualizar el precio del dólar.
-    // 2) Agrega o edita productos en `MENU_GITHUB` sin tocar el resto del código.
-    // 3) Sube `versionMenu` cada vez que actualices el archivo en GitHub.
+    // 2) Pon `mostrarBolivares: false` si solo quieres mostrar precios en dólares ($).
+    // 3) Agrega o edita productos en `MENU_GITHUB` sin tocar el resto del código.
+    // 4) Sube `versionMenu` cada vez que actualices el archivo en GitHub.
     // =========================================================================
     const CONFIG_GITHUB = {
-      versionMenu: "2026-12-v2",
+      versionMenu: "2026-12-v4",
       nombreNegocio: "Lumpieria",
       subtitulo: "Menú Digital & Pedidos · Barquisimeto · @lumpieria",
       telefonoWhatsapp: "584129978721",
-      tasaInicialBs: 939.32,
-      pinAdmin: "4321",
+      tasaInicialBs: 50.00,
+      mostrarBolivares: true,
+      pinAdmin: "1234",
       monedaSimbolo: "$"
     };
 
@@ -1202,7 +1278,8 @@
       "Combos",
       "Platos y Raciones Completas",
       "Contornos",
-      "Proteínas"
+      "Proteínas",
+      "Bebidas"
     ];
 
     const MENU_GITHUB = [
@@ -1412,16 +1489,6 @@
         disponible: true
       },
       {
-        id: "contorno-1-5-chop-suey",
-        nombre: "1/5 Chop Suey",
-        precio: 1.50,
-        categoria: "Contornos",
-        icono: "pasta",
-        descripcion: "Porción 1/5 de chop suey",
-        ejemplos: [],
-        disponible: true
-      },
-      {
         id: "contorno-chop-suey",
         nombre: "Chop Suey",
         precio: 2.51,
@@ -1572,6 +1639,88 @@
         descripcion: "3 unidades (3 por $1)",
         ejemplos: [],
         disponible: true
+      },
+
+      // -------------------- 5. BEBIDAS --------------------
+      {
+        id: "bebida-refresco-1l",
+        nombre: "Refresco de 1L",
+        precio: 1.71,
+        categoria: "Bebidas",
+        icono: "bebida",
+        descripcion: "Sabores: Coca-Cola, Pepsi, Naranja, Piña y Manzanita. *Consultar disponibilidad de sabores al ordenar.*",
+        ejemplos: [],
+        disponible: true
+      },
+      {
+        id: "bebida-refresco-1-5l",
+        nombre: "Refresco de 1.5L",
+        precio: 2.20,
+        categoria: "Bebidas",
+        icono: "bebida",
+        descripcion: "Sabores: Coca-Cola, Pepsi y Chinotto. *Consultar disponibilidad de sabores al ordenar.*",
+        ejemplos: [],
+        disponible: true
+      },
+      {
+        id: "bebida-refresco-2l",
+        nombre: "Refresco de 2L",
+        precio: 2.70,
+        categoria: "Bebidas",
+        icono: "bebida",
+        descripcion: "Sabores: Coca-Cola, Chinotto y Naranja. *Consultar disponibilidad de sabores al ordenar.*",
+        ejemplos: [],
+        disponible: true
+      },
+      {
+        id: "bebida-del-valle-400ml",
+        nombre: "Jugo Del Valle Naranja 400ml",
+        precio: 1.40,
+        categoria: "Bebidas",
+        icono: "jugo",
+        descripcion: "Jugo Del Valle sabor naranja (400ml)",
+        ejemplos: [],
+        disponible: true
+      },
+      {
+        id: "bebida-del-valle-1-5l",
+        nombre: "Jugo Del Valle Naranja 1.5L",
+        precio: 2.40,
+        categoria: "Bebidas",
+        icono: "jugo",
+        descripcion: "Jugo Del Valle sabor naranja (1.5L)",
+        ejemplos: [],
+        disponible: true
+      },
+      {
+        id: "bebida-natulac-1l",
+        nombre: "Jugo Natulac 1L",
+        precio: 2.80,
+        categoria: "Bebidas",
+        icono: "jugo",
+        descripcion: "Sabores: Manzana o Pera (1L)",
+        ejemplos: [],
+        disponible: true
+      },
+      {
+        id: "bebida-justy-400ml",
+        nombre: "Jugo Justy 400ml",
+        precio: 0.70,
+        categoria: "Bebidas",
+        icono: "jugo",
+        descripcion: "Sabores: Pera, Durazno o Naranja (400ml)",
+        ejemplos: [],
+        disponible: true
+      },
+      {
+        id: "bebida-justy-1-5l",
+        nombre: "Jugo Justy 1.5L",
+        precio: 1.70,
+        categoria: "Bebidas",
+        icono: "jugo",
+        descripcion: "Sabores: Pera, Durazno o Manzana (1.5L)",
+        ejemplos: [],
+        disponible: true
       }
     ];
 
@@ -1652,6 +1801,16 @@
         <circle cx="12" cy="13" r="3.5" fill="#22C55E"/>
         <circle cx="19" cy="13" r="3.5" fill="#16A34A"/>
         <circle cx="16" cy="11" r="2.2" fill="#EF4444"/>
+      </svg>`,
+      bebida: `<svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+        <path d="M12 5H20L19 9H13L12 5Z" fill="#FBBF24" stroke="#92400E" stroke-width="1.6"/>
+        <path d="M11 9H21L23 13V26C23 27.1 22.1 28 21 28H11C9.9 28 9 27.1 9 26V13L11 9Z" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.8"/>
+        <rect x="10.5" y="15" width="11" height="6" rx="1.5" fill="#FEF3C7"/>
+      </svg>`,
+      jugo: `<svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+        <path d="M9 11L16 7L23 11V26H9V11Z" fill="#F59E0B" stroke="#92400E" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M9 11H23" stroke="#FDE68A" stroke-width="2"/>
+        <circle cx="16" cy="19" r="3.5" fill="#FEF08A"/>
       </svg>`
     };
 
@@ -1660,7 +1819,22 @@
       "Combos": "🥡",
       "Platos y Raciones Completas": "🍗",
       "Contornos": "🍚",
-      "Proteínas": "🍖"
+      "Proteínas": "🍖",
+      "Bebidas": "🥤"
+    };
+
+    // =========================================================================
+    // BLOQUE 1: MOSTRAR TASA / BOLÍVARES (SÍ O NO)
+    // =========================================================================
+    const MOSTRAR_BOLIVARES_CONFIG = {
+      mostrarBolivares: true // true = muestra bolívares y tasa | false = solo dólares ($)
+    };
+
+    // =========================================================================
+    // BLOQUE 2: CAMBIAR TASA DEL DÓLAR (BS. POR $1)
+    // =========================================================================
+    const TASA_DOLAR_CONFIG = {
+      tasaInicialBs: 50.00
     };
 
     // =========================================================================
@@ -1670,21 +1844,129 @@
       version: "lumpieria_v2_ver",
       menu: "lumpieria_v2_menu",
       tasa: "lumpieria_v2_tasa",
+      mostrarBs: "lumpieria_v2_mostrar_bs",
       telNegocio: "lumpieria_v2_tel_negocio",
       cliente: "lumpieria_v2_cliente"
     };
 
     let platos = [];
-    let tasaBs = CONFIG_GITHUB.tasaInicialBs;
+    let tasaBs = TASA_DOLAR_CONFIG.tasaInicialBs;
+    let mostrarBolivares = Boolean(MOSTRAR_BOLIVARES_CONFIG.mostrarBolivares);
     let telefonoNegocio = CONFIG_GITHUB.telefonoWhatsapp;
-    let cliente = { nombre: "", telefono: "" };
+    let cliente = { nombre: "", apellido: "", telefono: "" };
     let categoriaActiva = "Todos";
     let textoBusqueda = "";
     let carrito = {};
+    let detalleCombos = {}; // por platoId: { contornos: [], proteinas: [] } o por unidad: { unidades: [ { contornos: [], proteinas: [] } ] }
     let revisoPedido = false;
     let envioConfirmado = false;
     let folioPedidoActual = generarFolioPedido();
     let toastTimer = null;
+
+    const COMBOS_ARMABLES = new Set([
+      "combo-ahorrador",
+      "combo-2",
+      "combo-3",
+      "combo-4"
+    ]);
+
+    function obtenerReglasCombo(platoId) {
+      if (platoId === "combo-ahorrador") {
+        return { contornos: 2, proteinas: 0, permitePolloAsado: false };
+      }
+      if (platoId === "combo-2") {
+        return { contornos: 1, proteinas: 1, permitePolloAsado: false };
+      }
+      if (platoId === "combo-3") {
+        return { contornos: 2, proteinas: 1, permitePolloAsado: false };
+      }
+      if (platoId === "combo-4") {
+        return { contornos: 2, proteinas: 1, permitePolloAsado: true };
+      }
+      return { contornos: 0, proteinas: 0, permitePolloAsado: false };
+    }
+
+    function obtenerContornosDisponibles() {
+      return platos.filter((p) => p.categoria === "Contornos" && p.disponible);
+    }
+
+    function obtenerProteinasDisponibles(permitePolloAsado) {
+      const base = platos.filter((p) => p.categoria === "Proteínas" && p.disponible);
+      if (permitePolloAsado && !base.some((p) => p.nombre.toLowerCase().includes("pollo asado"))) {
+        return [...base, { id: "extra-pollo-asado", nombre: "Pollo Asado" }];
+      }
+      return base;
+    }
+
+    function asegurarEstructuraCombo(platoId) {
+      const reglas = obtenerReglasCombo(platoId);
+      const contornosDisp = obtenerContornosDisponibles();
+      const proteinasDisp = obtenerProteinasDisponibles(reglas.permitePolloAsado);
+      const cantCombo = Number(carrito[platoId] || 1);
+      const porUnidad = cantCombo > 1;
+
+      const crearBloqueBase = () => ({
+        contornos: Array.from({ length: reglas.contornos }, (_, idx) =>
+          contornosDisp[idx]?.nombre || contornosDisp[0]?.nombre || ""
+        ),
+        proteinas: Array.from({ length: reglas.proteinas }, (_, idx) =>
+          proteinasDisp[idx]?.nombre || proteinasDisp[0]?.nombre || ""
+        )
+      });
+
+      const normalizarBloque = (bloque) => {
+        const base = crearBloqueBase();
+        const contornos = Array.from({ length: reglas.contornos }, (_, idx) =>
+          (bloque && Array.isArray(bloque.contornos) && bloque.contornos[idx]) || base.contornos[idx] || ""
+        );
+        const proteinas = Array.from({ length: reglas.proteinas }, (_, idx) =>
+          (bloque && Array.isArray(bloque.proteinas) && bloque.proteinas[idx]) || base.proteinas[idx] || ""
+        );
+        return { contornos, proteinas };
+      };
+
+      const actual = detalleCombos[platoId];
+      if (!actual || typeof actual !== "object") {
+        detalleCombos[platoId] = porUnidad
+          ? { unidades: Array.from({ length: cantCombo }, crearBloqueBase) }
+          : crearBloqueBase();
+      } else if (porUnidad) {
+        const fuentes = Array.isArray(actual.unidades) ? actual.unidades : [actual];
+        detalleCombos[platoId] = {
+          unidades: Array.from({ length: cantCombo }, (_, idx) => normalizarBloque(fuentes[idx] || fuentes[0]))
+        };
+      } else {
+        const fuenteUnica = Array.isArray(actual.unidades) && actual.unidades[0] ? actual.unidades[0] : actual;
+        detalleCombos[platoId] = normalizarBloque(fuenteUnica);
+      }
+      return detalleCombos[platoId];
+    }
+
+    function formatearBloqueCombo(bloque) {
+      if (!bloque) return "";
+      const elegidos = [
+        ...(Array.isArray(bloque.contornos) ? bloque.contornos : []),
+        ...(Array.isArray(bloque.proteinas) ? bloque.proteinas : [])
+      ].filter(Boolean);
+      return elegidos.join(" + ");
+    }
+
+    function formatearArmadoCombo(platoId, nombreCombo) {
+      const reglas = obtenerReglasCombo(platoId);
+      if (reglas.contornos === 0 && reglas.proteinas === 0) return "";
+      const sel = asegurarEstructuraCombo(platoId);
+      const etiquetaBase = nombreCombo || "Combo";
+      if (Array.isArray(sel.unidades)) {
+        return sel.unidades
+          .map((u, idx) => `${etiquetaBase} #${idx + 1}: ${formatearBloqueCombo(u)}`)
+          .join("\n");
+      }
+      return formatearBloqueCombo(sel);
+    }
+
+    function esComboArmable(plato) {
+      return Boolean(plato && (COMBOS_ARMABLES.has(plato.id) || plato.categoria === "Combos" && !plato.id.includes("junior") && !plato.id.includes("familiar")));
+    }
 
     function generarFolioPedido() {
       const num = Math.floor(100 + Math.random() * 900);
@@ -1695,8 +1977,12 @@
       return JSON.parse(JSON.stringify(MENU_GITHUB));
     }
 
+    function nombreCompletoCliente() {
+      return `${cliente.nombre} ${cliente.apellido}`.trim();
+    }
+
     function clienteCompleto() {
-      return Boolean(cliente.nombre.trim() && cliente.telefono.trim());
+      return Boolean(cliente.nombre.trim() && cliente.apellido.trim() && cliente.telefono.trim());
     }
 
     function mostrarToast(mensaje) {
@@ -1768,15 +2054,18 @@
       try {
         localStorage.removeItem(STORAGE_KEYS.menu);
         localStorage.removeItem(STORAGE_KEYS.tasa);
+        localStorage.removeItem(STORAGE_KEYS.mostrarBs);
         localStorage.removeItem(STORAGE_KEYS.telNegocio);
         localStorage.setItem(STORAGE_KEYS.version, CONFIG_GITHUB.versionMenu);
       } catch (err) {}
 
       platos = clonarMenuOrigen();
-      tasaBs = CONFIG_GITHUB.tasaInicialBs;
+      tasaBs = TASA_DOLAR_CONFIG.tasaInicialBs;
+      mostrarBolivares = Boolean(MOSTRAR_BOLIVARES_CONFIG.mostrarBolivares);
       telefonoNegocio = CONFIG_GITHUB.telefonoWhatsapp;
       if (limpiarCarrito) {
         carrito = {};
+        detalleCombos = {};
         folioPedidoActual = generarFolioPedido();
         revisoPedido = false;
         envioConfirmado = false;
@@ -1791,6 +2080,7 @@
           const parsedCli = JSON.parse(cliGuardado);
           if (parsedCli && typeof parsedCli === "object") {
             cliente.nombre = String(parsedCli.nombre || "");
+            cliente.apellido = String(parsedCli.apellido || "");
             cliente.telefono = String(parsedCli.telefono || "");
           }
         }
@@ -1812,13 +2102,19 @@
         }
 
         const tasaGuardada = parseFloat(localStorage.getItem(STORAGE_KEYS.tasa));
-        tasaBs = !isNaN(tasaGuardada) && tasaGuardada > 0 ? tasaGuardada : CONFIG_GITHUB.tasaInicialBs;
+        tasaBs = !isNaN(tasaGuardada) && tasaGuardada > 0 ? tasaGuardada : TASA_DOLAR_CONFIG.tasaInicialBs;
+
+        const mostrarBsGuardado = localStorage.getItem(STORAGE_KEYS.mostrarBs);
+        mostrarBolivares = mostrarBsGuardado !== null
+          ? mostrarBsGuardado === "true"
+          : Boolean(MOSTRAR_BOLIVARES_CONFIG.mostrarBolivares);
 
         const telGuardado = localStorage.getItem(STORAGE_KEYS.telNegocio);
         telefonoNegocio = telGuardado && telGuardado.trim() ? telGuardado.trim() : CONFIG_GITHUB.telefonoWhatsapp;
       } catch (err) {
         platos = clonarMenuOrigen();
-        tasaBs = CONFIG_GITHUB.tasaInicialBs;
+        tasaBs = TASA_DOLAR_CONFIG.tasaInicialBs;
+        mostrarBolivares = Boolean(MOSTRAR_BOLIVARES_CONFIG.mostrarBolivares);
         telefonoNegocio = CONFIG_GITHUB.telefonoWhatsapp;
       }
     }
@@ -1828,6 +2124,7 @@
         localStorage.setItem(STORAGE_KEYS.version, CONFIG_GITHUB.versionMenu);
         localStorage.setItem(STORAGE_KEYS.menu, JSON.stringify(platos));
         localStorage.setItem(STORAGE_KEYS.tasa, String(tasaBs));
+        localStorage.setItem(STORAGE_KEYS.mostrarBs, String(mostrarBolivares));
         localStorage.setItem(STORAGE_KEYS.telNegocio, telefonoNegocio);
       } catch (err) {}
     }
@@ -1856,11 +2153,15 @@
     function renderHeader() {
       document.getElementById("nombreNegocio").textContent = CONFIG_GITHUB.nombreNegocio;
       document.getElementById("subtituloNegocio").textContent = CONFIG_GITHUB.subtitulo;
-      document.getElementById("badgeTasa").textContent = "💱 Tasa: " + formatoBs(1);
+      const badgeTasa = document.getElementById("badgeTasa");
+      badgeTasa.style.display = mostrarBolivares ? "inline-flex" : "none";
+      badgeTasa.textContent = "💱 Tasa: " + formatoBs(1);
 
       const chipText = document.getElementById("chipClienteTexto");
       if (clienteCompleto()) {
-        chipText.textContent = `👤 ${cliente.nombre} · ${cliente.telefono} ✏️`;
+        chipText.textContent = `👤 ${nombreCompletoCliente()} · ${cliente.telefono} ✏️`;
+      } else if (nombreCompletoCliente() || cliente.telefono.trim()) {
+        chipText.textContent = `👤 ${nombreCompletoCliente() || "Cliente"} · ${cliente.telefono || "Sin tel."} ✏️`;
       } else {
         chipText.textContent = "👤 Invitado · Registra tus datos ✏️";
       }
@@ -1878,7 +2179,7 @@
 
       s1.className = "step " + (tieneDatos ? "done" : "active");
       document.getElementById("step1Icon").textContent = tieneDatos ? "✓" : "👤";
-      document.getElementById("step1Sub").textContent = tieneDatos ? cliente.nombre : "Nombre y teléfono";
+      document.getElementById("step1Sub").textContent = tieneDatos ? nombreCompletoCliente() : "Nombre, apellido y tel.";
 
       if (tieneComida) {
         s2.className = "step done";
@@ -1958,7 +2259,7 @@
             </div>
             <div class="price-box">
               <div class="price-usd">${formatoUsd(plato.precio)}</div>
-              <div class="price-bs">${formatoBs(plato.precio)}</div>
+              ${mostrarBolivares ? `<div class="price-bs">${formatoBs(plato.precio)}</div>` : ""}
             </div>
           </div>
           <p class="card-desc">${plato.descripcion || ""}</p>
@@ -2055,6 +2356,7 @@
       const siguiente = (carrito[id] || 0) + delta;
       if (siguiente <= 0) {
         delete carrito[id];
+        delete detalleCombos[id];
       } else {
         carrito[id] = siguiente;
         envioConfirmado = false;
@@ -2083,7 +2385,9 @@
       const { totalUsd, totalUnidades } = calcularTotales();
       document.getElementById("cartCountBadge").textContent = String(totalUnidades);
       document.getElementById("cartResumen").textContent = `Pedido: ${formatoUsd(totalUsd)}`;
-      document.getElementById("cartBs").textContent = `Total en Bs.: ${formatoBs(totalUsd)}`;
+      const cartBsEl = document.getElementById("cartBs");
+      cartBsEl.style.display = mostrarBolivares ? "block" : "none";
+      cartBsEl.textContent = `Total en Bs.: ${formatoBs(totalUsd)}`;
 
       if (animar) {
         const bag = document.getElementById("cartBagIcon");
@@ -2112,22 +2416,40 @@
       }
     }
 
-    function abrirModalBienvenida(avisoOpcional) {
+    function abrirModalBienvenida(mensajeInicial) {
       ocultarMensaje("bienvenidaFeedback");
-      document.getElementById("bienvenidaNombre").value = cliente.nombre;
-      document.getElementById("bienvenidaTelefono").value = cliente.telefono;
-      if (avisoOpcional) {
-        mostrarMensaje("bienvenidaFeedback", avisoOpcional, "info");
+      document.getElementById("bienvenidaNombre").value = cliente.nombre || "";
+      document.getElementById("bienvenidaApellido").value = cliente.apellido || "";
+      document.getElementById("bienvenidaTelefono").value = cliente.telefono || "";
+      if (mensajeInicial) {
+        mostrarMensaje("bienvenidaFeedback", mensajeInicial, "info");
       }
       abrirModal("modalBienvenida");
+      setTimeout(() => {
+        const inputNom = document.getElementById("bienvenidaNombre");
+        if (inputNom) inputNom.focus();
+      }, 60);
+    }
+
+    function esModalidadDelivery() {
+      const select = document.getElementById("tipoEntrega");
+      return Boolean(select && select.value.toLowerCase().includes("delivery"));
+    }
+
+    function actualizarVisibilidadDelivery() {
+      const box = document.getElementById("camposDelivery");
+      if (!box) return;
+      box.style.display = esModalidadDelivery() ? "block" : "none";
     }
 
     function construirTextoWhatsapp() {
       const entradas = Object.entries(carrito);
-      const nombre = (document.getElementById("clienteNombre").value || cliente.nombre || "Cliente").trim();
+      const nombre = (document.getElementById("clienteNombre").value || nombreCompletoCliente() || "Cliente").trim();
       const telCli = (document.getElementById("clienteTelefono").value || cliente.telefono || "No indicado").trim();
       const entrega = document.getElementById("tipoEntrega").value;
       const pago = document.getElementById("metodoPago").value;
+      const direccion = document.getElementById("clienteDireccion").value.trim();
+      const gps = document.getElementById("clienteGps").value.trim();
       const nota = document.getElementById("clienteNota").value.trim();
 
       const lineas = [
@@ -2137,21 +2459,34 @@
         `📱 *Teléfono:* ${telCli}`,
         `🛵 *Entrega:* ${entrega}`,
         `💳 *Pago:* ${pago}`,
-        `💱 *Tasa:* ${formatoBs(1)}`,
+        ...(mostrarBolivares ? [`💱 *Tasa:* ${formatoBs(1)}`] : []),
         ""
       ];
+
+      if (esModalidadDelivery()) {
+        if (direccion) lineas.push(`📍 *Dirección:* ${direccion}`);
+        if (gps) lineas.push(`🗺️ *GPS:* ${gps}`);
+        if (direccion || gps) lineas.push("");
+      }
 
       entradas.forEach(([id, cant]) => {
         const p = platos.find((item) => item.id === id);
         if (p) {
           const sub = p.precio * cant;
-          lineas.push(`• ${cant}x ${p.nombre} — ${formatoUsd(sub)} (${formatoBs(sub)})`);
+          const armar = formatearArmadoCombo(id, p.nombre);
+          const montoTexto = mostrarBolivares ? `${formatoUsd(sub)} (${formatoBs(sub)})` : formatoUsd(sub);
+          lineas.push(`• ${cant}x ${p.nombre} — ${montoTexto}`);
+          if (armar) {
+            armar.split("\n").forEach((lineaArmado) => {
+              lineas.push(`   ${lineaArmado}`);
+            });
+          }
         }
       });
 
       const { totalUsd } = calcularTotales();
       lineas.push("");
-      lineas.push(`💰 *TOTAL: ${formatoUsd(totalUsd)} / ${formatoBs(totalUsd)}*`);
+      lineas.push(mostrarBolivares ? `💰 *TOTAL: ${formatoUsd(totalUsd)} / ${formatoBs(totalUsd)}*` : `💰 *TOTAL: ${formatoUsd(totalUsd)}*`);
       if (nota) {
         lineas.push(`📝 *Nota:* ${nota}`);
       }
@@ -2186,18 +2521,25 @@
         actualizarStepper();
       }
 
-      const nombre = cliente.nombre || "Cliente";
+      const nombre = nombreCompletoCliente() || "Cliente";
       const telCli = cliente.telefono || "No indicado";
       const entrega = document.getElementById("tipoEntrega").value;
       const esEnCola = entrega.toLowerCase().includes("cola");
+      const esDelivery = esModalidadDelivery();
+      const direccion = document.getElementById("clienteDireccion").value.trim();
+      const gps = document.getElementById("clienteGps").value.trim();
       const pago = document.getElementById("metodoPago").value;
       const nota = document.getElementById("clienteNota").value.trim();
       const { totalUsd } = calcularTotales();
 
+      const extraDeliveryLines = esDelivery
+        ? (direccion ? 1 : 0) + (gps ? 1 : 0)
+        : 0;
+
       const canvas = document.createElement("canvas");
       const width = 560;
       const lineHeight = 28;
-      const baseHeight = 325 + (nota ? 36 : 0);
+      const baseHeight = 325 + (nota ? 32 : 0) + (extraDeliveryLines * 26);
       const height = Math.max(450, baseHeight + entradas.length * lineHeight);
       canvas.width = width;
       canvas.height = height;
@@ -2231,37 +2573,57 @@
 
       // Datos del cliente, modalidad y pago
       ctx.fillStyle = "#faf6f2";
-      ctx.font = "bold 16px system-ui, -apple-system, sans-serif";
-      ctx.fillText(`Cliente: ${nombre}`, 30, 114);
-      ctx.fillText(`Teléfono: ${telCli}`, 30, 140);
-      ctx.fillStyle = esEnCola ? "#fbbf24" : "#faf6f2";
       ctx.fillText(`Modalidad: ${entrega}`, 30, 166);
       ctx.fillStyle = "#faf6f2";
-      ctx.fillText(`Pago: ${pago} (Tasa ${formatoBs(1)})`, 30, 192);
+      ctx.fillText(mostrarBolivares ? `Pago: ${pago} (Tasa ${formatoBs(1)})` : `Pago: ${pago}`, 30, 192);
+
+      let y = 220;
+      ctx.font = "14px system-ui, -apple-system, sans-serif";
+      if (esDelivery && direccion) {
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillText(`Dirección: ${direccion.slice(0, 56)}`, 30, y);
+        y += 26;
+      }
+      if (esDelivery && gps) {
+        ctx.fillStyle = "#10b981";
+        ctx.fillText(`GPS: ${gps.slice(0, 58)}`, 30, y);
+        y += 26;
+      }
 
       // Línea divisoria
       ctx.strokeStyle = "#382a25";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(30, 210);
-      ctx.lineTo(width - 30, 210);
+      ctx.moveTo(30, y);
+      ctx.lineTo(width - 30, y);
       ctx.stroke();
 
       // Detalle de platos a facturar
-      let y = 242;
+      y += 30;
       ctx.font = "bold 16px system-ui, -apple-system, sans-serif";
       entradas.forEach(([id, cant]) => {
         const p = platos.find((item) => item.id === id);
         if (!p) return;
         const sub = p.precio * cant;
+        const armar = formatearArmadoCombo(id, p.nombre);
         ctx.fillStyle = "#faf6f2";
+        ctx.font = "bold 16px system-ui, -apple-system, sans-serif";
         ctx.fillText(`${cant}x ${p.nombre}`, 30, y);
 
         ctx.fillStyle = "#fbbf24";
         ctx.textAlign = "right";
-        ctx.fillText(`${formatoUsd(sub)} (${formatoBs(sub)})`, width - 30, y);
+        ctx.fillText(mostrarBolivares ? `${formatoUsd(sub)} (${formatoBs(sub)})` : formatoUsd(sub), width - 30, y);
         ctx.textAlign = "left";
         y += lineHeight;
+
+        if (armar) {
+          armar.split("\n").forEach((lineaArmado) => {
+            ctx.fillStyle = "#fde68a";
+            ctx.font = "13px system-ui, -apple-system, sans-serif";
+            ctx.fillText(`  ${lineaArmado.slice(0, 62)}`, 30, y - 4);
+            y += 22;
+          });
+        }
       });
 
       if (nota) {
@@ -2280,7 +2642,7 @@
 
       ctx.fillStyle = "#10b981";
       ctx.font = "bold 20px system-ui, -apple-system, sans-serif";
-      ctx.fillText(`TOTAL: ${formatoUsd(totalUsd)} / ${formatoBs(totalUsd)}`, 30, y + 36);
+      ctx.fillText(mostrarBolivares ? `TOTAL: ${formatoUsd(totalUsd)} / ${formatoBs(totalUsd)}` : `TOTAL: ${formatoUsd(totalUsd)}`, 30, y + 36);
 
       ctx.fillStyle = "#b8a89e";
       ctx.font = "13px system-ui, -apple-system, sans-serif";
@@ -2310,7 +2672,7 @@
       const cont = document.getElementById("listaPedido");
       const entradas = Object.entries(carrito);
 
-      document.getElementById("clienteNombre").value = cliente.nombre;
+      document.getElementById("clienteNombre").value = nombreCompletoCliente();
       document.getElementById("clienteTelefono").value = cliente.telefono;
 
       if (entradas.length === 0) {
@@ -2324,29 +2686,94 @@
         const plato = platos.find((p) => p.id === id);
         if (!plato) return;
         const subtotal = plato.precio * cant;
+        const armable = esComboArmable(plato);
         const fila = document.createElement("div");
         fila.className = "cart-item";
+        fila.style.flexDirection = armable ? "column" : "row";
+        fila.style.alignItems = armable ? "stretch" : "center";
+
+        let customHtml = "";
+        if (armable) {
+          const reglas = obtenerReglasCombo(id);
+          const sel = asegurarEstructuraCombo(id);
+          const contornosDisp = obtenerContornosDisponibles();
+          const proteinasDisp = obtenerProteinasDisponibles(reglas.permitePolloAsado);
+
+          const renderBloqueSelects = (bloque, unitIdx) => {
+            const unitAttr = unitIdx !== null ? `data-combo-unit="${unitIdx}"` : "";
+            const filasContornos = bloque.contornos.map((valActual, idx) => {
+              const opciones = contornosDisp
+                .map((c) => `<option value="${c.nombre.replace(/"/g, "&quot;")}" ${c.nombre === valActual ? "selected" : ""}>${c.nombre}</option>`)
+                .join("");
+              return `
+                <div class="combo-slot-row">
+                  <span style="font-size:0.76rem; color:var(--muted); min-width:86px;">Contorno ${idx + 1}:</span>
+                  <select data-combo-tipo="contorno" data-combo-id="${id}" ${unitAttr} data-combo-idx="${idx}">
+                    ${opciones}
+                  </select>
+                </div>
+              `;
+            }).join("");
+
+            const filasProteinas = bloque.proteinas.map((valActual, idx) => {
+              const opciones = proteinasDisp
+                .map((pr) => `<option value="${pr.nombre.replace(/"/g, "&quot;")}" ${pr.nombre === valActual ? "selected" : ""}>${pr.nombre}</option>`)
+                .join("");
+              return `
+                <div class="combo-slot-row">
+                  <span style="font-size:0.76rem; color:var(--muted); min-width:86px;">Proteína ${idx + 1}:</span>
+                  <select data-combo-tipo="proteina" data-combo-id="${id}" ${unitAttr} data-combo-idx="${idx}">
+                    ${opciones}
+                  </select>
+                </div>
+              `;
+            }).join("");
+
+            const tituloUnidad = unitIdx !== null
+              ? `<div style="font-size:0.78rem; font-weight:800; color:var(--green); margin-top:4px;">Combo #${unitIdx + 1}</div>`
+              : "";
+
+            return `
+              ${tituloUnidad}
+              <div class="combo-slots">
+                ${filasContornos}
+                ${filasProteinas}
+              </div>
+            `;
+          };
+
+          const esPorUnidad = Array.isArray(sel.unidades);
+          const contenidoSelects = esPorUnidad
+            ? sel.unidades.map((u, uIdx) => renderBloqueSelects(u, uIdx)).join("")
+            : renderBloqueSelects(sel, null);
+
+          customHtml = `
+            <div class="combo-custom-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <label style="margin:0;">🍽️ Arma tu ${plato.nombre}${esPorUnidad ? " (uno por unidad)" : ""}:</label>
+              </div>
+              ${contenidoSelects}
+            </div>
+          `;
+        }
+
         fila.innerHTML = `
-          <div>
-            <strong>${cant}x ${plato.nombre}</strong>
-            <div style="font-size:0.8rem; color:var(--muted);">${formatoUsd(subtotal)} · ${formatoBs(subtotal)}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px;">
+            <div>
+              <strong>${cant}x ${plato.nombre}</strong>
+              <div style="font-size:0.8rem; color:var(--muted);">${mostrarBolivares ? `${formatoUsd(subtotal)} · ${formatoBs(subtotal)}` : formatoUsd(subtotal)}</div>
+            </div>
+            <div class="qty-box">
+              <button class="btn btn-sm" type="button" data-p-restar="${id}">−</button>
+              <span class="qty-val">${cant}</span>
+              <button class="btn btn-gold btn-sm" type="button" data-p-sumar="${id}">+</button>
+              <button class="btn btn-sm btn-red" type="button" data-p-borrar="${id}">✕</button>
+            </div>
           </div>
-          <div class="qty-box">
-            <button class="btn btn-sm" type="button" data-p-restar="${id}">−</button>
-            <span class="qty-val">${cant}</span>
-            <button class="btn btn-gold btn-sm" type="button" data-p-sumar="${id}">+</button>
-          </div>
+          ${customHtml}
         `;
         cont.appendChild(fila);
       });
-
-      const { totalUsd } = calcularTotales();
-      const totalBox = document.createElement("div");
-      totalBox.style.marginTop = "12px";
-      totalBox.style.fontWeight = "900";
-      totalBox.style.fontSize = "1.02rem";
-      totalBox.innerHTML = `Total a pagar: <span style="color:var(--gold);">${formatoUsd(totalUsd)}</span> <span style="color:var(--green);">(${formatoBs(totalUsd)})</span>`;
-      cont.appendChild(totalBox);
 
       cont.querySelectorAll("[data-p-sumar]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -2354,10 +2781,40 @@
           renderListaPedido();
         });
       });
+
       cont.querySelectorAll("[data-p-restar]").forEach((btn) => {
         btn.addEventListener("click", () => {
           cambiarCantidad(btn.dataset.pRestar, -1);
           renderListaPedido();
+        });
+      });
+
+      cont.querySelectorAll("[data-p-borrar]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          delete carrito[btn.dataset.pBorrar];
+          delete detalleCombos[btn.dataset.pBorrar];
+          renderMenu();
+          renderCarritoBar(false);
+          renderListaPedido();
+          actualizarStepper();
+        });
+      });
+
+      cont.querySelectorAll("[data-combo-tipo]").forEach((selEl) => {
+        selEl.addEventListener("change", () => {
+          const comboId = selEl.dataset.comboId;
+          const tipo = selEl.dataset.comboTipo;
+          const idx = Number(selEl.dataset.comboIdx);
+          const unitIdx = selEl.dataset.comboUnit !== undefined ? Number(selEl.dataset.comboUnit) : null;
+          const est = asegurarEstructuraCombo(comboId);
+          const objetivo = unitIdx !== null && Array.isArray(est.unidades) ? est.unidades[unitIdx] : est;
+          if (!objetivo) return;
+          if (tipo === "contorno") {
+            objetivo.contornos[idx] = selEl.value;
+          } else if (tipo === "proteina") {
+            objetivo.proteinas[idx] = selEl.value;
+          }
+          actualizarPreviewWhatsapp();
         });
       });
 
@@ -2488,18 +2945,20 @@
 
       document.getElementById("btnGuardarBienvenida").addEventListener("click", () => {
         const nom = document.getElementById("bienvenidaNombre").value.trim();
+        const ape = document.getElementById("bienvenidaApellido").value.trim();
         const tel = document.getElementById("bienvenidaTelefono").value.trim();
-        if (!nom || !tel) {
-          mostrarMensaje("bienvenidaFeedback", "Por favor escribe tu nombre y tu número de teléfono.", "err");
+        if (!nom || !ape || !tel) {
+          mostrarMensaje("bienvenidaFeedback", "Por favor escribe tu nombre, apellido y número de teléfono.", "err");
           return;
         }
         cliente.nombre = nom;
+        cliente.apellido = ape;
         cliente.telefono = tel;
         guardarClienteLocal();
         renderHeader();
         actualizarStepper();
         cerrarModal("modalBienvenida");
-        mostrarToast(`👋 ¡Hola ${cliente.nombre}! Ya puedes armar tu pedido`);
+        mostrarToast(`👋 ¡Hola ${nombreCompletoCliente()}! Ya puedes armar tu pedido`);
       });
 
       document.getElementById("btnExplorarPrimero").addEventListener("click", () => {
@@ -2522,6 +2981,7 @@
 
       document.getElementById("btnVerPedido").addEventListener("click", () => {
         ocultarMensaje("pedidoFeedback");
+        actualizarVisibilidadDelivery();
         if (Object.keys(carrito).length > 0) {
           revisoPedido = true;
           actualizarStepper();
@@ -2530,17 +2990,37 @@
         abrirModal("modalPedido");
       });
 
+      document.getElementById("tipoEntrega").addEventListener("change", () => {
+        actualizarVisibilidadDelivery();
+        actualizarPreviewWhatsapp();
+      });
+
+      document.getElementById("btnAbrirMaps").addEventListener("click", () => {
+        const dirEscrita = document.getElementById("clienteDireccion").value.trim();
+        const consulta = dirEscrita
+          ? `${dirEscrita}, Barquisimeto, Lara`
+          : "Barquisimeto, Lara, Venezuela";
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consulta)}`;
+        mostrarToast("🗺️ Abriendo Google Maps para que copies tu ubicación...");
+        try {
+          window.open(mapsUrl, "_blank", "noopener,noreferrer");
+        } catch (err) {
+          mostrarMensaje("pedidoFeedback", "No se pudo abrir Google Maps automáticamente.", "err");
+        }
+      });
+
       document.getElementById("btnWhatsapp").addEventListener("click", () => enviarWhatsapp(false));
       document.getElementById("btnGenerarFotoPedido").addEventListener("click", generarImagenPedido);
       document.getElementById("btnEnviarWhatsappModal").addEventListener("click", () => enviarWhatsapp(true));
 
-      ["clienteNombre", "clienteTelefono", "tipoEntrega", "metodoPago", "clienteNota"].forEach((campoId) => {
+      ["clienteNombre", "clienteTelefono", "tipoEntrega", "metodoPago", "clienteDireccion", "clienteGps", "clienteNota"].forEach((campoId) => {
         document.getElementById(campoId).addEventListener("input", actualizarPreviewWhatsapp);
         document.getElementById(campoId).addEventListener("change", actualizarPreviewWhatsapp);
       });
 
       document.getElementById("btnVaciarPedido").addEventListener("click", () => {
         carrito = {};
+        detalleCombos = {};
         folioPedidoActual = generarFolioPedido();
         revisoPedido = false;
         envioConfirmado = false;
@@ -2571,12 +3051,14 @@
         document.getElementById("adminPanelBox").style.display = "block";
         document.getElementById("inputTasa").value = tasaBs;
         document.getElementById("inputTelefono").value = telefonoNegocio;
+        document.getElementById("inputMostrarBolivares").checked = mostrarBolivares;
         renderAdminPlatos();
       });
 
       document.getElementById("btnGuardarConfig").addEventListener("click", () => {
         const nuevaTasa = parseFloat(document.getElementById("inputTasa").value);
         const nuevoTel = document.getElementById("inputTelefono").value.trim();
+        const nuevoMostrarBs = document.getElementById("inputMostrarBolivares").checked;
 
         if (isNaN(nuevaTasa) || nuevaTasa <= 0) {
           mostrarMensaje("adminFeedback", "La tasa debe ser un número mayor a 0.", "err");
@@ -2584,6 +3066,7 @@
         }
 
         tasaBs = nuevaTasa;
+        mostrarBolivares = nuevoMostrarBs;
         if (nuevoTel) {
           telefonoNegocio = nuevoTel;
         }
@@ -2591,7 +3074,8 @@
         renderHeader();
         renderMenu();
         renderCarritoBar(false);
-        mostrarMensaje("adminFeedback", "Tasa y teléfono guardados en este dispositivo.", "ok");
+        actualizarPreviewWhatsapp();
+        mostrarMensaje("adminFeedback", "Configuración guardada en este dispositivo.", "ok");
       });
 
       document.getElementById("btnAgregarPlato").addEventListener("click", () => {
@@ -2609,7 +3093,8 @@
           "Combos": "combo",
           "Platos y Raciones Completas": "pollo",
           "Contornos": "arroz",
-          "Proteínas": "costillas"
+          "Proteínas": "costillas",
+          "Bebidas": "bebida"
         };
 
         platos.push({
@@ -2642,6 +3127,7 @@
         actualizarStepper();
         document.getElementById("inputTasa").value = tasaBs;
         document.getElementById("inputTelefono").value = telefonoNegocio;
+        document.getElementById("inputMostrarBolivares").checked = mostrarBolivares;
         mostrarMensaje("adminFeedback", "Sincronizado con el código fuente de GitHub.", "ok");
       });
 
@@ -2674,6 +3160,7 @@
       renderMenu();
       renderCarritoBar(false);
       actualizarStepper();
+      actualizarVisibilidadDelivery();
 
       if (!clienteCompleto()) {
         abrirModalBienvenida("");
